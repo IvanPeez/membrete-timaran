@@ -1,26 +1,199 @@
 @import "tailwindcss";
 
+/*
+ * Tokens del brief (sección 4). Se reinician las paletas y escalas por defecto
+ * de Tailwind para que solo existan estos valores.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Interfaz */
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-border: rgb(242 240 235 / 0.12);
+  --color-fg: #f2f0eb;
+  --color-fg-soft: rgb(242 240 235 / 0.72);
+  --color-muted: #8c8a85;
+  --color-primary: #c9a961;
+  --color-primary-soft: #e6d3a3;
+  --color-success: #25d366;
+
+
+  /* Escala tipográfica fluida */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  --text-lg--line-height: 1.3;
+  --text-xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --text-xl--line-height: 1.15;
+  --text-display: clamp(2.5rem, 1.6rem + 3vw, 4rem);
+  --text-display--line-height: 1.05;
+
+  --tracking-title: -0.03em;
+  --tracking-label: 0.12em;
+
+  /* Espaciado de 4 px: --spacing por defecto de Tailwind (0.25rem) */
+  --spacing: 0.25rem;
+  --spacing-topbar: 4rem;
+
+  --container-app: 90rem;
+  --container-panel-min: 23.75rem;
+  --container-panel-max: 27.5rem;
+
+  --radius-*: initial;
+  --radius-panel: 3px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Cuerpo de la carta */
+  --font-letter: Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Hoja V2: solo dentro de la vista previa. Viven en :root (no en @theme) para
+ * que la vista previa pueda leerlos con getComputedStyle y pasarlos al iframe.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fefcf8;
+  --paper-white: #ffffff; /* modo "papel blanco" */
+  --paper-gold: #a18b6b;
+  --paper-ink: #242522;
+  --paper-muted: #8b806f;
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-clash), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-paper-gold: var(--paper-gold);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+  --shadow-sheet: var(--sheet-shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    scrollbar-color: var(--color-border) transparent;
+    caret-color: var(--color-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Evita una palabra sola en la última línea de los párrafos. */
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-bg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Etiqueta en mayúsculas espaciadas (11–12 px) */
+@utility label {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
+
+/* Línea de progreso indeterminado (1 px, dorada). Con movimiento reducido queda fija. */
+@keyframes indeterminado {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@utility progreso-indeterminado {
+  position: relative;
+  height: 1px;
+  overflow: hidden;
+  background: var(--color-border);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: var(--color-primary);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: indeterminado 1.1s linear infinite; /* movimiento constante: lineal */
+    }
+    @media (prefers-reduced-motion: reduce) {
+      width: 100%;
+      opacity: 0.6;
+    }
+  }
+}
+
+/* Contenido del editor (TipTap/ProseMirror) en el panel oscuro. */
+.editor-cuerpo .ProseMirror {
+  outline: none;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-fg);
+  & > * + * { margin-top: 0.75em; }
+  & h1 { font-size: var(--text-lg); font-weight: 500; line-height: 1.3; }
+  & h2 { font-size: var(--text-base); font-weight: 500; line-height: 1.35; }
+  & h3 { font-size: var(--text-sm); font-weight: 500; }
+  & ul { list-style: disc; padding-left: 1.25em; }
+  & ol { list-style: decimal; padding-left: 1.25em; }
+  & li > p { margin: 0; }
+  & a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+  & blockquote { border-left: 1px solid var(--color-border); padding-left: 1em; color: var(--color-fg-soft); }
+  /* En el panel la tabla es angosta: letra menor y sin partir palabras. */
+  & .tableWrapper { overflow-x: auto; }
+  & table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+  & th, & td { border: 1px solid var(--color-border); padding: 4px 6px; vertical-align: top; overflow-wrap: normal; }
+  & th { font-weight: 500; text-align: left; }
+  & .selectedCell { background: var(--color-border); }
+  & p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-muted);
+    pointer-events: none;
+  }
+}
+
+/*
+ * Entrada inicial (brief §7): fade y subida de 8 px, escalonada, 0.5 s con la
+ * curva power3.out. Es CSS y no GSAP para que arranque con el primer pintado:
+ * con GSAP el contenido esperaba a que cargara el JavaScript y el LCP en un
+ * móvil lento subía a 3.2 s. data-intro lleva el orden (0 = barra superior).
+ */
+@keyframes intro {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes intro-fundido {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro] { animation: intro 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) backwards; /* sin transform residual al terminar */ }
+  [data-intro="1"] { animation-delay: 60ms; }
+  [data-intro="2"] { animation-delay: 120ms; }
+  [data-intro="3"] { animation-delay: 180ms; }
+  [data-intro="4"] { animation-delay: 240ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-intro] { animation: intro-fundido 0.1s ease-out backwards; }
+}
+

@@ -39,3 +39,22 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# copiados desde node_modules por scripts/copiar-vendor.mjs
+/public/vendor/
+/.next-build/
+
+# Salidas regenerables de la prueba de exportación (node scripts/probar-exportacion.mjs)
+/docs/fase-4/salidas/
+
+# Capturas de la skill Taste (look.mjs)
+/.taste-skill/
+
+# Skills instaladas (se reinstalan con skills-lock.json) y salidas de herramientas de diseño
+/.claude/skills/
+/.claude/settings.local.json
+/.agents/
+/.impeccable/
+
+# Documentos reales de prueba (contenido de clientes)
+/fixtures/Timaran_*

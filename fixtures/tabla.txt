@@ -1,0 +1,14 @@
+Cordial saludo.
+
+Por medio de la presente les compartimos la información solicitada sobre el portafolio de insumos para perfumería fina. Este texto es de ejemplo y sirve para revisar la composición de la hoja.
+
+Referencia	Descripción	Unidades	Estado
+Referencia A	Frasco 30 ml	120	Disponible
+Referencia B	Frasco 50 ml	80	Disponible
+Referencia C	Atomizador	200	Bajo pedido
+Referencia D	Tapa metálica	150	Disponible
+Referencia E	Caja de presentación	60	Bajo pedido
+
+Las condiciones comerciales se acuerdan según el volumen y la frecuencia de compra. Para clientes nuevos se pide la documentación de registro habitual antes del primer despacho.
+
+Atentamente,
