@@ -10,7 +10,6 @@ const texto = (max: number) => z.string().max(max);
 export const PeticionCarta = z.object({
   bodyHtml: texto(2_000_000),
   fields: z.object({
-    ciudad: texto(120),
     fecha: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
     destinatario: texto(1000),
     asunto: texto(300),
@@ -18,11 +17,9 @@ export const PeticionCarta = z.object({
     cargo: texto(200),
   }),
   size: z.enum(["carta", "a4"]),
-  paper: z.enum(["marfil", "blanco"]),
   fontSize: z.enum(["s", "m", "l"]),
   tokens: z.object({
     paper: color,
-    paperWhite: color,
     paperGold: color,
     paperInk: color,
     paperMuted: color,

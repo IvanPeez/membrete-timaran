@@ -1,12 +1,12 @@
 # Membrete Timarán (app interna)
 
-Web app interna: subir DOCX, PDF o TXT (o redactar) → vista previa sobre la hoja membrete **V2** → imprimir o descargar en PDF o Word.
+Web app interna: subir DOCX, DOC, PDF o TXT (o redactar) → vista previa sobre la hoja membrete **final** → imprimir o descargar en PDF o Word.
 Lineamientos completos en **PROJECT_BRIEF.md**. Léelo antes de cada fase.
 
 ## ⚠️ Reglas de ejecución
 - **No crear ni desplegar nada en producción.** Todo se hace en local hasta que el usuario lo ordene explícitamente.
 - Ejecuta **una fase a la vez** (ver la sección 9 del brief) y espera la aprobación antes de pasar a la siguiente.
-- La fuente de verdad del membrete es `crear_membrete_v2.py` y su SVG (Carta 612×792 pt, A4 595.28×841.89 pt). No redibujes el membrete en CSS.
+- La fuente de verdad del membrete es `carta editable final.ai` (mesa 1 Carta 612×792 pt, mesa 2 A4 595.28×841.89 pt) y `example.jpg` muestra cómo debe quedar la carta. Reemplaza a la V2. No redibujes el membrete en CSS.
 
 ## Stack
 Next.js 15 (App Router) · TypeScript · Tailwind v4 · TipTap · mammoth · pdfjs-dist · Paged.js · playwright-core + @sparticuz/chromium · docx · GSAP · zod · DOMPurify
@@ -32,7 +32,7 @@ npx -y skills add guillaumemeyer/watermarks-remover --skill remove-ai-marks --ag
 
 ## Reglas de código y diseño
 - Usa siempre los tokens del brief (`--color-*`, `--text-*`, el espaciado de 4 px). No pongas colores ni tamaños hardcodeados. Los colores de la hoja (`--paper*`) se usan solo dentro de la vista previa.
-- Tipografía de la interfaz: Clash Grotesk, en local con `next/font/local`. Cuerpo de la carta: Arial o Helvetica.
+- Tipografía de la interfaz: Clash Grotesk, en local con `next/font/local`. Carta: Jost (9 pt con interlineado de 10.8).
 - Diseña mobile-first, aunque el uso principal es en escritorio, con dos columnas desde `lg`.
 - Anima solo `transform` y `opacity`, con nivel sutil. Respeta `prefers-reduced-motion`. Sin Lenis.
 - Procesa los archivos en el cliente. El servidor solo genera el PDF o el DOCX a partir del HTML sanitizado y no guarda nada.

@@ -10,13 +10,12 @@ import { PreviewPane, type Zoom } from "@/components/preview/PreviewPane";
 import { Toast, type Aviso } from "@/components/ui/Toast";
 import { estaVacia } from "@/lib/carta/documento";
 import { sanitizarCuerpo } from "@/lib/carta/sanitizar";
-import type { LetterFields, PaperMode } from "@/lib/carta/tipos";
+import type { LetterFields } from "@/lib/carta/tipos";
 import { leerTokens } from "@/lib/carta/tokens";
 import { fechaISO, nombreArchivo } from "@/lib/fecha";
 import type { LetterFontSize, PaperSize } from "@/lib/membrete";
 
 const CAMPOS_INICIALES: LetterFields = {
-  ciudad: "Cali",
   fecha: fechaISO(),
   destinatario: "",
   asunto: "",
@@ -26,7 +25,6 @@ const CAMPOS_INICIALES: LetterFields = {
 
 export function AppShell() {
   const [size, setSize] = useState<PaperSize>("carta");
-  const [paper, setPaper] = useState<PaperMode>("marfil");
   const [fontSize, setFontSize] = useState<LetterFontSize>("m");
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [fields, setFields] = useState<LetterFields>(CAMPOS_INICIALES);
@@ -81,7 +79,7 @@ export function AppShell() {
       const res = await fetch(`/api/${tipo}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bodyHtml: sanitizarCuerpo(cuerpoAlDia()), fields, size, paper, fontSize, tokens }),
+        body: JSON.stringify({ bodyHtml: sanitizarCuerpo(cuerpoAlDia()), fields, size, fontSize, tokens }),
       });
       if (!res.ok) {
         const detalle = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -122,8 +120,6 @@ export function AppShell() {
           <FormatSection
             size={size}
             onSize={setSize}
-            paper={paper}
-            onPaper={setPaper}
             fontSize={fontSize}
             onFontSize={setFontSize}
           />
@@ -138,7 +134,6 @@ export function AppShell() {
         </aside>
         <PreviewPane
           size={size}
-          paper={paper}
           fontSize={fontSize}
           bodyHtml={bodyHtml}
           fields={fields}

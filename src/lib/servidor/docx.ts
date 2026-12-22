@@ -35,20 +35,30 @@ import {
 } from "docx";
 import { HTMLElement, NodeType, parse, type Node } from "node-html-parser";
 import type { PeticionCarta } from "@/lib/carta/peticion";
-import { fechaLarga } from "@/lib/fecha";
-import { LETTER_FONT_PT, LETTER_LINE_HEIGHT, MEMBRETE, PT_TO_PX } from "@/lib/membrete";
+import { fechaCorta } from "@/lib/fecha";
+import { LETTER_FONT_PT, LETTER_LINE_HEIGHT, MEMBRETE, PT_TO_PX, ROTULOS, anchoAsunto } from "@/lib/membrete";
 
 type Bloque = Paragraph | Table;
 type Marcas = { bold?: boolean; italics?: boolean; underline?: boolean; strike?: boolean; link?: string };
 
+/** Jost va incrustada en el archivo, así que no hace falta tenerla instalada. */
+const LETRA = "Jost";
+const LETRA_FINA = "Jost Light";
+const fuente = (cara: string) => readFile(join(process.cwd(), "src", "fonts", "jost", `Jost-${cara}.ttf`));
+
 const tw = (pt: number) => Math.round(pt * 20); // twips
-const hex = (c: string) => c.replace("#", "").toUpperCase();
+/** Word pide 6 dígitos y el CSS minificado puede traer 3 (#000). */
+const hex = (c: string) => {
+  const h = c.replace("#", "").toUpperCase();
+  return h.length < 6 ? [...h.slice(0, 3)].map((d) => d + d).join("") : h.slice(0, 6);
+};
 
 function crearContexto(p: PeticionCarta) {
   const m = MEMBRETE[p.size];
   const pt: number = LETTER_FONT_PT[p.fontSize];
   const em = (n: number, base: number = pt) => tw(n * base);
-  const linea = (base: number = pt, alto: number = LETTER_LINE_HEIGHT) => ({ line: tw(base * alto), lineRule: LineRuleType.AT_LEAST });
+  // Exacto: la altura natural de Jost (1.445) es mayor que el interlineado del diseño.
+  const linea = (base: number = pt, alto: number = LETTER_LINE_HEIGHT) => ({ line: tw(base * alto), lineRule: LineRuleType.EXACT });
   return {
     p,
     pt,
@@ -57,7 +67,6 @@ function crearContexto(p: PeticionCarta) {
     anchoCuerpo: tw(m.widthPt - m.body.left - m.body.right),
     oro: hex(p.tokens.paperGold),
     tinta: hex(p.tokens.paperInk),
-    tenue: hex(p.tokens.paperMuted),
     instanciaOl: 0,
   };
 }
@@ -143,7 +152,8 @@ function bloques(nodos: Node[], ctx: Ctx, nivelLista = 0): Bloque[] {
 function parrafo(nodos: Node[], ctx: Ctx, opciones: Partial<IParagraphOptions> = {}): Paragraph {
   return new Paragraph({
     children: runs(nodos, {}, ctx),
-    spacing: { after: ctx.em(0.75), ...ctx.linea() },
+    alignment: AlignmentType.JUSTIFIED,
+    spacing: { after: ctx.em(LETTER_LINE_HEIGHT), ...ctx.linea() },
     widowControl: true,
     ...opciones,
   });
@@ -175,7 +185,8 @@ function lista(el: HTMLElement, ordenada: boolean, ctx: Ctx, nivel: number): Blo
       new Paragraph({
         children: runs(enLinea, {}, ctx),
         numbering: { reference: ordenada ? "numeros" : "vinetas", level: Math.min(nivel, 3), ...(ordenada ? { instance: instancia } : {}) },
-        spacing: { after: ctx.em(ultimo ? 0.75 : 0.25), ...ctx.linea() },
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { after: ctx.em(ultimo ? LETTER_LINE_HEIGHT : 0.25), ...ctx.linea() },
       }),
     );
     for (const sub of li.childNodes) {
@@ -231,53 +242,93 @@ function celdaBloques(c: HTMLElement, ctx: Ctx, pt: number, negrita: boolean): P
   );
 }
 
-// ---------- Encabezado y firma de la carta ----------
+// ---------- Rótulos de la carta: destinatario, columna lateral y firma ----------
+
+/** Rótulo en mayúsculas y con espaciado entre letras (en Word va en twips). */
+function rotulo(text: string, estilo: { pt: number; tracking: number }, extra: IRunOptions = {}): TextRun {
+  return new TextRun({ text, size: estilo.pt * 2, allCaps: true, characterSpacing: tw(estilo.pt * estilo.tracking), ...extra });
+}
 
 function encabezado(ctx: Ctx): Paragraph[] {
+  const [nombre, ...resto] = ctx.p.fields.destinatario.trim().split(/\r?\n/);
+  if (!nombre) return [];
+  const e = ROTULOS.destinatario;
+  const tras = tw(ROTULOS.tras);
+  return [
+    new Paragraph({
+      children: [rotulo(nombre, e, { bold: true })],
+      spacing: { after: resto.length ? tw(2) : tras, ...ctx.linea(e.pt) },
+      keepNext: true,
+    }),
+    ...(resto.length
+      ? [new Paragraph({ children: resto.map((l, i) => new TextRun({ text: l, break: i ? 1 : 0 })), spacing: { after: tras, ...ctx.linea() }, keepNext: true })]
+      : []),
+  ];
+}
+
+/** Fecha y asunto junto a la línea dorada. Van en el encabezado: se repiten en cada página. */
+function lateral(ctx: Ctx): Paragraph[] {
   const f = ctx.p.fields;
-  const out: { children: ParagraphChild[]; despues: number }[] = [];
-  const lugarFecha = [f.ciudad.trim(), f.fecha ? fechaLarga(f.fecha) : ""].filter(Boolean).join(", ");
-  if (lugarFecha) out.push({ children: [new TextRun(lugarFecha)], despues: 2 });
-  if (f.destinatario.trim()) {
-    const lineas = f.destinatario.trim().split(/\r?\n/);
-    out.push({ children: lineas.map((l, i) => new TextRun({ text: l, break: i ? 1 : 0 })), despues: 1.5 });
+  const l = ROTULOS.lateral;
+  const sangria = (ancho: number) => ({ left: -tw(l.separacion + ancho), right: ctx.anchoCuerpo + tw(l.separacion) });
+  // Una mayúscula de Jost Bold con su espaciado mide hasta 0.95 em de media.
+  const palabraMasLarga = Math.max(...f.asunto.trim().split(/\s+/).map((p) => p.length)) * ROTULOS.asunto.pt * 0.95;
+  const normal = anchoAsunto(ctx.p.size);
+  const fecha = fechaCorta(f.fecha);
+  const out: Paragraph[] = [];
+  if (fecha) {
+    out.push(
+      new Paragraph({
+        children: [rotulo(fecha, ROTULOS.fecha, { color: ctx.oro })],
+        alignment: AlignmentType.RIGHT,
+        indent: sangria(l.anchoMax),
+        spacing: { after: tw(l.entreFechaYAsunto), ...ctx.linea(ROTULOS.fecha.pt) },
+      }),
+    );
   }
   if (f.asunto.trim()) {
-    out.push({ children: [new TextRun({ text: "Asunto:", bold: true }), new TextRun(` ${f.asunto.trim()}`)], despues: 0.75 });
-  }
-  // El bloque entero lleva 1.5em debajo (en CSS el margen del último se funde con él).
-  return out.map(
-    (b, i) =>
+    out.push(
       new Paragraph({
-        children: b.children,
-        spacing: { after: ctx.em(i === out.length - 1 ? Math.max(b.despues, 1.5) : b.despues), ...ctx.linea() },
+        children: [rotulo(f.asunto.trim(), ROTULOS.asunto, { color: ctx.oro, bold: true })],
+        alignment: AlignmentType.RIGHT,
+        indent: sangria(palabraMasLarga > normal ? l.anchoMax : normal),
+        spacing: { after: 0, ...ctx.linea(ROTULOS.asunto.pt) },
       }),
-  );
+    );
+  }
+  return out;
 }
 
 function firma(ctx: Ctx): Paragraph[] {
   const f = ctx.p.fields;
-  if (!f.firma.trim() && !f.cargo.trim()) return [];
+  const nombre = f.firma.trim();
+  const cargo = f.cargo.trim();
+  if (!nombre && !cargo) return [];
+  const e = ROTULOS.firma;
+  const l = ROTULOS.lineaFirma;
+  // El primer renglón lleva la línea dorada como borde superior.
+  const conLinea = {
+    border: { top: { style: BorderStyle.SINGLE, size: 6, color: ctx.oro, space: Math.round(l.despues) } },
+    indent: { right: ctx.anchoCuerpo - tw(l.ancho) },
+  };
   const out: Paragraph[] = [];
-  const antes = ctx.em(3.5);
-  if (f.firma.trim()) {
+  if (nombre) {
     out.push(
       new Paragraph({
-        children: [new TextRun({ text: f.firma.trim(), bold: true })],
-        // Línea de firma: borde superior a lo ancho del 45 % del cuerpo.
-        border: { top: { style: BorderStyle.SINGLE, size: 4, color: ctx.tinta, space: 4 } },
-        indent: { right: Math.round(ctx.anchoCuerpo * 0.55) },
-        spacing: { before: antes, after: 0, ...ctx.linea() },
-        keepNext: true,
+        children: [rotulo(nombre, e, { bold: true, color: ctx.oro })],
+        ...conLinea,
+        spacing: { before: tw(l.antes), after: 0, ...ctx.linea(e.pt) },
+        keepNext: !!cargo,
         keepLines: true,
       }),
     );
   }
-  if (f.cargo.trim()) {
+  if (cargo) {
     out.push(
       new Paragraph({
-        children: [new TextRun({ text: f.cargo.trim(), color: ctx.tenue })],
-        spacing: { before: f.firma.trim() ? 0 : antes, after: 0, ...ctx.linea() },
+        children: [rotulo(cargo, e, { font: LETRA_FINA, color: ctx.oro })],
+        ...(nombre ? {} : conLinea),
+        spacing: { before: nombre ? 0 : tw(l.antes), after: 0, ...ctx.linea(e.pt) },
       }),
     );
   }
@@ -300,8 +351,10 @@ function nivelesLista(formato: "bullet" | "decimal", ctx: Ctx) {
 export async function generarDocx(p: PeticionCarta): Promise<Buffer> {
   const ctx = crearContexto(p);
   const m = MEMBRETE[p.size];
-  const png = p.paper === "blanco" ? m.png.replace("@300", "-blanco@300") : m.png;
-  const imagen = await readFile(join(process.cwd(), "public", png));
+  const [imagen, regular, bold, italic, boldItalic, light] = await Promise.all([
+    readFile(join(process.cwd(), "public", m.png)),
+    ...["Regular", "Bold", "Italic", "BoldItalic", "Light"].map(fuente),
+  ]);
 
   const cuerpo = parse(p.bodyHtml.replace(/<(img|script|style)\b[^>]*>/gi, ""), { comment: false });
   const hijos: Bloque[] = [...encabezado(ctx), ...bloques(cuerpo.childNodes, ctx), ...firma(ctx)];
@@ -310,10 +363,16 @@ export async function generarDocx(p: PeticionCarta): Promise<Buffer> {
   const doc = new Document({
     creator: "Membrete Timarán",
     title: p.fields.asunto.trim() || "Carta",
+    fonts: [
+      { name: LETRA, data: regular, bold, italic, boldItalic },
+      { name: LETRA_FINA, data: light },
+    ],
+    // Un salto de línea dentro de un párrafo justificado no estira la línea.
+    compatibility: { doNotExpandShiftReturn: true },
     styles: {
       default: {
         document: {
-          run: { font: "Arial", size: Math.round(ctx.pt * 2), color: ctx.tinta },
+          run: { font: LETRA, size: Math.round(ctx.pt * 2), color: ctx.tinta },
           paragraph: { spacing: { after: 0, ...ctx.linea() } },
         },
       },
@@ -325,7 +384,7 @@ export async function generarDocx(p: PeticionCarta): Promise<Buffer> {
         basedOn: "Normal",
         next: "Normal",
         quickFormat: true,
-        run: { font: "Arial", bold: true, size: Math.round(ctx.pt * escala * 2), color: ctx.tinta },
+        run: { font: LETRA, bold: true, size: Math.round(ctx.pt * escala * 2), color: ctx.tinta },
         paragraph: { keepNext: true, keepLines: true },
       })),
     },
@@ -341,11 +400,12 @@ export async function generarDocx(p: PeticionCarta): Promise<Buffer> {
           page: {
             size: { width: tw(m.widthPt), height: tw(m.heightPt) },
             margin: {
-              top: tw(m.body.top),
+              // Negativo = margen exacto: un asunto largo en el encabezado no empuja el cuerpo.
+              top: -tw(m.body.top),
               right: tw(m.body.right),
               bottom: tw(m.body.bottom),
               left: tw(m.body.left),
-              header: tw(18),
+              header: tw(m.body.top + ROTULOS.lateral.bajada - 1),
               footer: tw(18),
             },
           },
@@ -360,7 +420,7 @@ export async function generarDocx(p: PeticionCarta): Promise<Buffer> {
                     type: "png",
                     data: imagen,
                     transformation: { width: m.widthPt * PT_TO_PX, height: m.heightPt * PT_TO_PX },
-                    altText: { name: "Membrete", title: "Membrete V2", description: "Hoja membrete Distribuciones Timarán" },
+                    altText: { name: "Membrete", title: "Membrete", description: "Hoja membrete Distribuciones Timarán" },
                     floating: {
                       horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 },
                       verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 0 },
@@ -372,6 +432,7 @@ export async function generarDocx(p: PeticionCarta): Promise<Buffer> {
                   }),
                 ],
               }),
+              ...lateral(ctx),
             ],
           }),
         },

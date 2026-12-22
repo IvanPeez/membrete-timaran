@@ -22,8 +22,7 @@ export function LetterFieldsSection({
       collapsible
     >
       <div className="grid grid-cols-2 gap-x-6 gap-y-6">
-        <Field id="ciudad" label="Ciudad" autoComplete="address-level2" {...campo("ciudad")} />
-        <Field id="fecha" label="Fecha" type="date" {...campo("fecha")} suppressHydrationWarning />
+        <Field id="fecha" label="Fecha" type="date" className="col-span-2" {...campo("fecha")} suppressHydrationWarning />
         <FieldArea
           id="destinatario"
           label="Destinatario"

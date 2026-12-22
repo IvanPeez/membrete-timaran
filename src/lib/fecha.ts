@@ -26,16 +26,12 @@ export function fechaHoraCorta(fecha: Date): string {
   return `${dia} · ${hora}`;
 }
 
-/** "2026-12-20" → "20 de diciembre de 2026" (fecha de calendario, sin zona horaria). */
-export function fechaLarga(iso: string): string {
+/** "2026-12-21" → "21 diciembre 2026", como en el diseño (fecha de calendario, sin zona horaria). */
+export function fechaCorta(iso: string): string {
   const [a, m, d] = iso.split("-").map(Number);
   if (!a || !m || !d) return "";
-  return new Intl.DateTimeFormat("es-CO", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(Date.UTC(a, m - 1, d)));
+  const mes = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", month: "long" }).format(new Date(Date.UTC(a, m - 1, d)));
+  return `${d} ${mes} ${a}`;
 }
 
 /** Timaran_[asunto o comunicado]_[AAAA-MM-DD] (brief, MVP punto 8). */

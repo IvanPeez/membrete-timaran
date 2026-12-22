@@ -1,7 +1,6 @@
 // Rasteriza los SVG de public/membrete a PNG de 300 dpi con Chromium (Edge o
 // Chrome del equipo, vía playwright-core), el mismo motor de la vista previa y
-// del PDF. MuPDF ignora el letter-spacing y las clases CSS del logo, por eso no
-// se usa para los PNG. Uso: node scripts/rasterizar-membrete.mjs
+// del PDF. Uso: node scripts/rasterizar-membrete.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,8 +11,8 @@ const dir = join(raiz, "public", "membrete");
 const DPI = 300;
 
 const hojas = [
-  { nombre: "v2-carta", w: 612, h: 792 },
-  { nombre: "v2-a4", w: 595.276, h: 841.89 },
+  { nombre: "carta", w: 612, h: 792 },
+  { nombre: "a4", w: 595.276, h: 841.89 },
 ];
 
 /** Escribe el chunk pHYs (resolución) para que Word y otros lean 300 dpi. */
@@ -45,24 +44,21 @@ function crc32(buf) {
 
 const browser = await chromium.launch({ channel: process.env.CANAL ?? "msedge" });
 for (const { nombre, w, h } of hojas) {
-  for (const variante of ["", "-blanco"]) {
-    const svg = readFileSync(join(dir, `${nombre}${variante}.svg`));
-    // Tamaño exacto en píxeles a 300 dpi (A4: 2480 × 3508). Con factor 2 el
-    // área en px CSS es entera y Chromium no la redondea.
-    const pxW = Math.round((w / 72) * DPI);
-    const pxH = Math.round((h / 72) * DPI);
-    const page = await browser.newPage({ viewport: { width: pxW / 2, height: pxH / 2 }, deviceScaleFactor: 2 });
-    await page.setContent(
-      `<html><body style="margin:0;background:transparent">` +
-        `<img src="data:image/svg+xml;base64,${svg.toString("base64")}" style="display:block;width:100vw;height:100vh">` +
-        `</body></html>`,
-    );
-    await page.locator("img").evaluate((img) => img.decode());
-    const archivo = join(dir, `${nombre}${variante}@300.png`);
-    const png = await page.screenshot({ omitBackground: variante === "-blanco" });
-    writeFileSync(archivo, conDpi(png, DPI));
-    await page.close();
-    console.log(archivo);
-  }
+  const svg = readFileSync(join(dir, `${nombre}.svg`));
+  // Tamaño exacto en píxeles a 300 dpi (A4: 2480 × 3508). Con factor 2 el
+  // área en px CSS es entera y Chromium no la redondea.
+  const pxW = Math.round((w / 72) * DPI);
+  const pxH = Math.round((h / 72) * DPI);
+  const page = await browser.newPage({ viewport: { width: pxW / 2, height: pxH / 2 }, deviceScaleFactor: 2 });
+  await page.setContent(
+    `<html><body style="margin:0">` +
+      `<img src="data:image/svg+xml;base64,${svg.toString("base64")}" style="display:block;width:100vw;height:100vh">` +
+      `</body></html>`,
+  );
+  await page.locator("img").evaluate((img) => img.decode());
+  const archivo = join(dir, `${nombre}@300.png`);
+  writeFileSync(archivo, conDpi(await page.screenshot(), DPI));
+  await page.close();
+  console.log(archivo);
 }
 await browser.close();

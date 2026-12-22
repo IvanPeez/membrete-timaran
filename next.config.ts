@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["playwright-core", "@sparticuz/chromium"],
   // Archivos que las rutas leen de disco: deben viajar con la función en Vercel.
   outputFileTracingIncludes: {
-    "/api/pdf": ["./public/vendor/paged.polyfill.min.js", "./public/membrete/*.svg"],
-    "/api/docx": ["./public/membrete/*@300.png"],
+    "/api/pdf": ["./public/vendor/paged.polyfill.min.js", "./public/membrete/*.svg", "./public/fonts/jost/*.woff2"],
+    "/api/docx": ["./public/membrete/*@300.png", "./src/fonts/jost/*.ttf"],
   },
 };
 

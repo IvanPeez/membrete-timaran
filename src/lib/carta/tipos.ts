@@ -1,9 +1,6 @@
 import type { LetterFontSize, PaperSize } from "@/lib/membrete";
 
-export type PaperMode = "marfil" | "blanco";
-
 export type LetterFields = {
-  ciudad: string;
   /** AAAA-MM-DD */
   fecha: string;
   destinatario: string;
@@ -15,7 +12,6 @@ export type LetterFields = {
 /** Colores de la hoja y sombra, leídos de los tokens de la app (globals.css). */
 export type SheetTokens = {
   paper: string;
-  paperWhite: string;
   paperGold: string;
   paperInk: string;
   paperMuted: string;
@@ -27,7 +23,6 @@ export type LetterDocumentInput = {
   bodyHtml: string;
   fields: LetterFields;
   size: PaperSize;
-  paper: PaperMode;
   fontSize: LetterFontSize;
   /** Origen desde el que se cargan los SVG y Paged.js (p. ej. http://localhost:3000). */
   assetBase: string;

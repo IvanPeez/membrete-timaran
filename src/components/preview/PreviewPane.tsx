@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Segmented } from "@/components/ui/Segmented";
-import type { LetterFields, PaperMode } from "@/lib/carta/tipos";
+import type { LetterFields } from "@/lib/carta/tipos";
 import type { LetterFontSize, PaperSize } from "@/lib/membrete";
 import { Letterhead, type Zoom } from "./Letterhead";
 
@@ -16,7 +16,6 @@ const ZOOM_OPTIONS = [
 
 export function PreviewPane(props: {
   size: PaperSize;
-  paper: PaperMode;
   fontSize: LetterFontSize;
   bodyHtml: string;
   fields: LetterFields;
@@ -46,7 +45,6 @@ export function PreviewPane(props: {
       <div className="h-[80svh] min-h-0 lg:h-auto lg:flex-1">
         <Letterhead
           size={props.size}
-          paper={props.paper}
           fontSize={props.fontSize}
           bodyHtml={props.bodyHtml}
           fields={props.fields}

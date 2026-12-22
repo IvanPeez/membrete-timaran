@@ -7,7 +7,7 @@
 - **Flujo principal:** el usuario sube un Word, PDF o TXT (o escribe desde cero), ve al instante la vista previa paginada sobre la plantilla membreteada y puede **imprimir**, **descargar PDF** o **descargar Word**.
 - **Público:** personal administrativo y comercial de la empresa. Trabaja en escritorio (Windows, Chrome o Edge). Puede usarse en móvil, pero no es la prioridad. `[supuesto]`
 - **CTA principal:** "Descargar PDF". Secundarias: "Imprimir" y "Descargar Word".
-- **Plantilla activa:** **V2**, la versión cálida y minimalista (`crear_membrete_v2.py`).
+- **Plantilla activa:** diseño final del 21 de diciembre de 2026 (`carta editable final.ai` y `example.jpg`). Donde este brief diga V2, vale el diseño final: medidas en `docs/diseno-final/README.md`. Ya no hay papel marfil.
 
 ## 2. Alcance y funcionalidades
 **MVP**
@@ -58,10 +58,10 @@ La interfaz toma la línea gráfica de timaran.co (oscura, dorada y editorial) y
 | `--color-primary` | `#C9A961` | Dorado: CTA, foco, acentos, números de sección |
 | `--color-primary-soft` | `#E6D3A3` | Hover del CTA, estados activos |
 | `--color-success` | `#25D366` | Solo para confirmaciones puntuales |
-| **Hoja V2** `--paper` | `#FEFCF8` | Fondo de la hoja en la vista previa |
-| **Hoja V2** `--paper-gold` | `#A18B6B` | Logo, líneas y sello (viene del SVG) |
-| **Hoja V2** `--paper-ink` | `#242522` | Texto del cuerpo de la carta |
-| **Hoja V2** `--paper-muted` | `#8B806F` | Datos de contacto (viene del SVG) |
+| **Hoja** `--paper` | `#FFFFFF` | Fondo de la hoja en la vista previa |
+| **Hoja** `--paper-gold` | `#C9A961` | Logo, líneas y sello (viene del SVG) |
+| **Hoja** `--paper-ink` | `#000000` | Texto del cuerpo de la carta |
+| **Hoja** `--paper-muted` | `#767676` | Texto fantasma de la hoja vacía |
 
 Contraste: el dorado `#C9A961` sobre `#0A0A0A` cumple AA para texto grande y para la UI. Para texto pequeño sobre fondo oscuro se usa `--color-fg` o `--color-fg-soft`.
 
@@ -70,7 +70,7 @@ Contraste: el dorado `#C9A961` sobre `#0A0A0A` cumple AA para texto grande y par
   - Títulos en peso 300, con tracking negativo (≈ −0.03em).
   - Etiquetas en MAYÚSCULAS, 11–12 px, tracking +0.12em, color dorado o muted.
 - **Mono (metadatos, tamaño de archivo, número de páginas):** JetBrains Mono a 12 px. `[supuesto]`
-- **Cuerpo de la carta (dentro de la hoja):** Arial o Helvetica a 10.5–11 pt con interlineado de 1.45, igual que el SVG V2. Opción de cambiarla en una fase posterior. `[supuesto]`
+- **Cuerpo de la carta (dentro de la hoja):** Jost a 9 pt con interlineado de 1.2, justificado, como en `example.jpg`.
 - **Escala fluida de la interfaz:**
   `--text-xs: 0.75rem` · `--text-sm: 0.875rem` · `--text-base: 1rem` · `--text-lg: clamp(1.125rem, 1rem + .4vw, 1.375rem)` · `--text-xl: clamp(1.5rem, 1.2rem + 1vw, 2rem)` · `--text-display: clamp(2.5rem, 1.6rem + 3vw, 4rem)`
 

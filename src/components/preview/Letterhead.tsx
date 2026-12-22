@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { buildLetterDocument } from "@/lib/carta/documento";
 import { sanitizarCuerpo } from "@/lib/carta/sanitizar";
-import type { HostMessage, LetterFields, LetterMessage, PaperMode } from "@/lib/carta/tipos";
+import type { HostMessage, LetterFields, LetterMessage } from "@/lib/carta/tipos";
 import { leerTokens } from "@/lib/carta/tokens";
 import { MEMBRETE, PT_TO_PX, type LetterFontSize, type PaperSize } from "@/lib/membrete";
 
@@ -21,13 +21,12 @@ const sinOrigen = () => null;
 let siguienteId = 1;
 
 /**
- * Hoja membrete V2 paginada. Renderiza el documento de la carta en un iframe
+ * Hoja membrete paginada. Renderiza el documento de la carta en un iframe
  * aislado (Paged.js no toca los estilos de la app) y alterna dos iframes para
  * hacer un crossfade de 150 ms al regenerar la paginación.
  */
 export function Letterhead({
   size,
-  paper,
   fontSize,
   bodyHtml,
   fields,
@@ -36,7 +35,6 @@ export function Letterhead({
   onPages,
 }: {
   size: PaperSize;
-  paper: PaperMode;
   fontSize: LetterFontSize;
   bodyHtml: string;
   fields: LetterFields;
@@ -71,14 +69,13 @@ export function Letterhead({
         bodyHtml: sanitizarCuerpo(bodyHtml),
         fields,
         size,
-        paper,
         fontSize,
         assetBase: origen,
         tokens: leerTokens(),
         renderId: id,
       }),
     };
-  }, [origen, bodyHtml, fields, size, paper, fontSize]);
+  }, [origen, bodyHtml, fields, size, fontSize]);
 
   // El documento nuevo carga en el slot oculto; el visible sigue en pantalla.
   useEffect(() => {

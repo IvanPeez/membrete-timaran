@@ -3,7 +3,7 @@
  * vista previa, así que la paginación y el membrete son los mismos.
  *
  * La página se sirve desde un origen ficticio y cerrado: el documento, Paged.js
- * y los SVG del membrete se entregan desde disco; cualquier otra petición se
+ * los SVG del membrete y las fuentes se entregan desde disco; cualquier otra petición se
  * corta. Así el HTML no puede leer la red ni el servidor.
  */
 import { readFile } from "node:fs/promises";
@@ -16,10 +16,9 @@ const ORIGEN = "https://membrete.local";
 const PUBLICO = join(process.cwd(), "public");
 const PERMITIDOS: Record<string, string> = {
   "/vendor/paged.polyfill.min.js": "text/javascript",
-  "/membrete/v2-carta.svg": "image/svg+xml",
-  "/membrete/v2-carta-blanco.svg": "image/svg+xml",
-  "/membrete/v2-a4.svg": "image/svg+xml",
-  "/membrete/v2-a4-blanco.svg": "image/svg+xml",
+  "/membrete/carta.svg": "image/svg+xml",
+  "/membrete/a4.svg": "image/svg+xml",
+  ...Object.fromEntries(["Light", "Regular", "Italic", "Bold", "BoldItalic"].map((c) => [`/fonts/jost/Jost-${c}.woff2`, "font/woff2"])),
 };
 
 /**
@@ -35,7 +34,6 @@ export async function generarPdf(p: PeticionCarta): Promise<{ pdf: Buffer; pagin
     bodyHtml: limpiarCuerpo(p.bodyHtml),
     fields: p.fields,
     size: p.size,
-    paper: p.paper,
     fontSize: p.fontSize,
     assetBase: ORIGEN,
     tokens: { ...p.tokens, shadow: "none" },

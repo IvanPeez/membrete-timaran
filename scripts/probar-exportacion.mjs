@@ -11,17 +11,19 @@ const salida = join("docs", "fase-4", "salidas");
 mkdirSync(salida, { recursive: true });
 
 const CASOS = [
-  ["corta", "carta", "marfil"],
-  ["larga", "carta", "marfil"],
-  ["tabla", "carta", "marfil"],
-  ["tabla", "a4", "blanco"],
-  ["larga", "a4", "marfil"],
+  ["corta", "carta"],
+  ["larga", "carta"],
+  ["tabla", "carta"],
+  ["tabla", "a4"],
+  ["larga", "a4"],
 ];
 
 const browser = await chromium.launch({ channel: process.env.CANAL ?? "msedge" });
 const filas = [];
-for (const [muestra, size, paper] of CASOS) {
-  const nombre = `${muestra}-${size}-${paper}`;
+// Los casos son independientes: corren de a dos. Más a la vez satura el equipo
+// (cada uno abre la app a 300 dpi y otro Chromium en el servidor).
+async function probar([muestra, size]) {
+  const nombre = `${muestra}-${size}`;
   const context = await browser.newContext({ viewport: { width: 1440, height: 1400 }, deviceScaleFactor: 300 / 96, acceptDownloads: true });
   const page = await context.newPage();
   const errores = [];
@@ -30,7 +32,6 @@ for (const [muestra, size, paper] of CASOS) {
   const elegir = (t) => page.locator("label", { hasText: new RegExp(`^${t}$`) }).first().click();
   await page.waitForFunction(() => document.querySelector(".ProseMirror"));
   if (size === "a4") await elegir("A4");
-  if (paper === "blanco") await elegir("Blanco");
   await page.waitForTimeout(1200);
 
   // Vista previa: iframe visible a zoom 1 → 300 dpi.
@@ -45,7 +46,7 @@ for (const [muestra, size, paper] of CASOS) {
 
   const bajar = async (boton, ext) => {
     const t0 = Date.now();
-    const [descarga] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByRole("button", { name: boton }).click()]);
+    const [descarga] = await Promise.all([page.waitForEvent("download", { timeout: 15_000 }), page.getByRole("button", { name: boton }).click()]);
     const ruta = join(salida, `${nombre}.${ext}`);
     await descarga.saveAs(ruta);
     await page.getByRole("status").filter({ hasText: "descargado" }).waitFor({ state: "attached", timeout: 5000 });
@@ -57,5 +58,10 @@ for (const [muestra, size, paper] of CASOS) {
   filas.push({ caso: nombre, paginasVista: n, pdfKB: pdf.kb, pdfMs: pdf.ms, docxKB: docx.kb, archivo: pdf.sugerido, errores: errores.join(" | ") });
   await context.close();
 }
+const cola = [...CASOS];
+await Promise.all([0, 1].map(async () => {
+  while (cola.length) await probar(cola.shift());
+}));
+filas.sort((a, b) => a.caso.localeCompare(b.caso));
 await browser.close();
 console.table(filas);

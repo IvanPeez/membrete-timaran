@@ -30,14 +30,14 @@ export function TopBar({ size }: { size: PaperSize }) {
       <div className="mx-auto flex min-h-topbar w-full max-w-app flex-wrap items-center gap-x-8 gap-y-2 px-6 py-2 lg:px-8">
         <h1 className="shrink-0">
           <LogoHorizontal className="h-7 w-auto text-primary" role="img" aria-label="Distribuciones Timarán" />
-          <span className="sr-only">Membrete: cartas sobre la hoja V2</span>
+          <span className="sr-only">Membrete: cartas sobre la hoja membrete</span>
         </h1>
         <div className="ml-auto flex flex-wrap items-center gap-x-8 gap-y-2 md:gap-x-12">
           <Meta label="Membrete" className="hidden md:flex">
             Uso interno
           </Meta>
           <Meta label="Plantilla">
-            V2 · <span className="font-mono text-xs">{MEMBRETE[size].label}</span>
+            <span className="font-mono text-xs">{MEMBRETE[size].label}</span>
           </Meta>
           <Meta label="Cali" className="hidden sm:flex">
             <time className="font-mono text-xs" suppressHydrationWarning>

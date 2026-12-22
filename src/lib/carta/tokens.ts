@@ -6,7 +6,6 @@ export function leerTokens(): SheetTokens {
   const v = (n: string) => css.getPropertyValue(n).trim();
   return {
     paper: v("--paper"),
-    paperWhite: v("--paper-white"),
     paperGold: v("--paper-gold"),
     paperInk: v("--paper-ink"),
     paperMuted: v("--paper-muted"),

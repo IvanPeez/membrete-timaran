@@ -1,13 +1,13 @@
 // Captura las páginas de la vista previa a 300 dpi con el Edge/Chrome del equipo
 // (playwright-core, sin descargar navegadores). Requiere `npm run dev` corriendo.
 //
-// Uso: node scripts/capturar-hoja.mjs <salida> [carta|a4] [muestra|vacia] [marfil|blanco]
+// Uso: node scripts/capturar-hoja.mjs <salida> [carta|a4] [muestra|vacia]
 //   vacia = la hoja sin el texto fantasma, para compararla con el SVG original.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
-const [salida = "docs/fase-2/capturas", size = "carta", muestra = "vacia", paper = "marfil"] = process.argv.slice(2);
+const [salida = "docs/fase-2/capturas", size = "carta", muestra = "vacia"] = process.argv.slice(2);
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const DPI = 300;
 
@@ -18,7 +18,6 @@ await page.goto(`${BASE}/${muestra === "vacia" ? "" : `?muestra=${muestra}`}`);
 
 const elegir = async (texto) => page.locator("label", { hasText: new RegExp(`^${texto}$`) }).first().click();
 if (size === "a4") await elegir("A4");
-if (paper === "blanco") await elegir("Blanco");
 
 // Espera a que el iframe visible tenga páginas y quede quieto.
 await page.waitForFunction(() =>
@@ -41,7 +40,7 @@ await page.waitForTimeout(300);
 const paginas = frame.locator(".pagedjs_page");
 const n = await paginas.count();
 for (let i = 0; i < n; i++) {
-  const archivo = join(salida, `${size}-${muestra}-${paper}-p${i + 1}.png`);
+  const archivo = join(salida, `${size}-${muestra}-p${i + 1}.png`);
   await paginas.nth(i).screenshot({ path: archivo, animations: "disabled" });
   console.log(archivo);
 }

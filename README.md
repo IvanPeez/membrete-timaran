@@ -1,6 +1,6 @@
 # Membrete Timarán
 
-Herramienta interna para redactar cartas sobre la hoja membrete V2. Lineamientos en `PROJECT_BRIEF.md` y reglas en `CLAUDE.md`.
+Herramienta interna para redactar cartas sobre la hoja membrete final (`carta editable final.ai`). Lineamientos en `PROJECT_BRIEF.md` y reglas en `CLAUDE.md`.
 
 ```bash
 npm run dev     # http://localhost:3000
@@ -10,7 +10,8 @@ npm run build
 
 ## Estructura
 ```
-public/membrete/       Hoja V2: SVG Carta/A4 (+ variante -blanco) y PNG 300 dpi
+public/membrete/       Hoja final: SVG Carta/A4 y PNG 300 dpi
+public/fonts/jost/     Jost para la vista previa y el PDF (el Word usa los TTF de src/fonts/jost)
 public/vendor/         Paged.js y el worker de pdf.js, copiados desde node_modules (predev/prebuild, no se versionan)
 scripts/               exportar_membrete.py (SVG y medidas), rasterizar-membrete.mjs (PNG con Chromium),
                        capturar-hoja.mjs + comparar_hoja.py (prueba de fidelidad), copiar-vendor.mjs,
@@ -40,6 +41,6 @@ Para probar la importación con la app corriendo: `node scripts/crear-fixtures.m
 
 El PDF se genera en local con el Edge del equipo. Para usar otro navegador: `CHROMIUM_CHANNEL=chrome` o `CHROMIUM_PATH=<ruta>`.
 
-Para regenerar la hoja: `pip install pymupdf`, `python scripts/exportar_membrete.py "<ruta>/crear_membrete_v2.py"` y `node scripts/rasterizar-membrete.mjs` (usa el Edge del equipo).
+Para regenerar la hoja: `pip install pymupdf`, `python scripts/exportar_membrete.py "carta editable final.ai"` y `node scripts/rasterizar-membrete.mjs` (usa el Edge del equipo).
 
 Muestras en desarrollo: `/?muestra=corta|larga|tabla`. Para compilar sin pisar el `.next` del servidor de desarrollo: `NEXT_DIST_DIR=.next-build npm run build`.

@@ -53,19 +53,18 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Cuerpo de la carta */
-  --font-letter: Arial, Helvetica, sans-serif;
+  --font-letter: Jost, Arial, sans-serif;
 }
 
 /*
- * Hoja V2: solo dentro de la vista previa. Viven en :root (no en @theme) para
+ * Hoja membrete: solo dentro de la vista previa. Viven en :root (no en @theme) para
  * que la vista previa pueda leerlos con getComputedStyle y pasarlos al iframe.
  */
 :root {
-  --paper: #fefcf8;
-  --paper-white: #ffffff; /* modo "papel blanco" */
-  --paper-gold: #a18b6b;
-  --paper-ink: #242522;
-  --paper-muted: #8b806f;
+  --paper: #ffffff;
+  --paper-gold: #c9a961;
+  --paper-ink: #000000;
+  --paper-muted: #767676;
   --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.55);
 }
 
