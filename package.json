@@ -8,7 +8,8 @@
     "prebuild": "node scripts/copiar-vendor.mjs",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@sparticuz/chromium": "^158.0.1",

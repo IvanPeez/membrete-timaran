@@ -58,3 +58,6 @@ next-env.d.ts
 
 # Documentos reales de prueba (contenido de clientes)
 /fixtures/Timaran_*
+
+# GitHub Pages (scripts/build-pages.mjs)
+/.pages-apartado/

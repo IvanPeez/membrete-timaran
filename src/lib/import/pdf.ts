@@ -21,7 +21,7 @@ export class PdfSinTexto extends Error {}
 
 export async function pdfAHtml(buffer: ArrayBuffer): Promise<{ html: string; avisos: string[] }> {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+  pdfjs.GlobalWorkerOptions.workerSrc = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/vendor/pdf.worker.min.mjs`;
   const tarea = pdfjs.getDocument({ data: new Uint8Array(buffer) });
   const doc = await tarea.promise;
 

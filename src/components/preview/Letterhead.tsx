@@ -15,7 +15,7 @@ type Slot = { id: number; srcdoc: string; shown: boolean; size: PaperSize };
 const DESK_PADDING_PX = 64;
 
 const noop = () => () => {};
-const leerOrigen = () => window.location.origin;
+const leerOrigen = () => window.location.origin + (process.env.NEXT_PUBLIC_BASE_PATH ?? "");
 const sinOrigen = () => null;
 
 let siguienteId = 1;
